@@ -144,15 +144,26 @@ app.post("/evaluate", auth, async (req, res) => {
 
 
 //destroy
-try {
-  app.delete("/interviews/:id", auth, async (req, res) => {
-  let deletedInterview = await Interview.findByIdAndDelete(req.params.id);
-  console.log(deletedInterview);
-  res.send("Interview deleted successfully");
-  })
-} catch (err) {
-  console.log(err);
-};
+app.delete("/interviews/:id", auth, async (req, res) => {
+  try {
+    const interview = await Interview.findById(req.params.id);
+    if (!interview) {
+      return res.status(404).json({message: "Interview not found"});
+    } 
+
+    if (interview.userId.toString() !== req.user.id) {
+      return res.status(403).json({message: "Not allowed"});
+    } 
+    
+    let deleteInterview = await Interview.deleteOne({ _id: interview._id });
+    // console.log(deleteInterview);
+    res.json({message: "Interview deleted successfully"});
+
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({message: "Server error"});
+  }
+});
 
 //Update
 app.put("/interviews/:id", async (req, res) => {
