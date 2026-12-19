@@ -72,13 +72,13 @@ app.post("/login", async (req, res) => {
   const user = await User.findOne({ email });
 
   if (!user) {
-    return res.status(400).send("User not found");
+    return res.status(400).json({ message: "User not found" });
   }
 
   const isPasswordCorrect = await bcrypt.compare(password, user.password);
 
   if (!isPasswordCorrect) {
-    return res.status(400).send("Invalid password");
+    return res.status(400).json({ message: "Invalid password" });
   }
 
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
