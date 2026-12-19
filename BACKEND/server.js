@@ -144,11 +144,15 @@ app.post("/evaluate", auth, async (req, res) => {
 
 
 //destroy
-app.delete("/interviews/:id", async (req, res) => {
+try {
+  app.delete("/interviews/:id", auth, async (req, res) => {
   let deletedInterview = await Interview.findByIdAndDelete(req.params.id);
   console.log(deletedInterview);
   res.send("Interview deleted successfully");
-});
+  })
+} catch (err) {
+  console.log(err);
+};
 
 //Update
 app.put("/interviews/:id", async (req, res) => {

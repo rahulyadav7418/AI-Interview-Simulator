@@ -22,7 +22,7 @@ function Login({ onLoginSuccess, onShowSignup }) {
 
       // alert("Login successful!");
     } catch (error) {
-      alert(error.response?.data?.message || "Login failed. Please try again.");
+      alert(error.response?.data || "Cannot reach server. Is the backend running?");
     }
   }
 
