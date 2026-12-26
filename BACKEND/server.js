@@ -142,37 +142,53 @@ app.post("/evaluate", auth, async (req, res) => {
   }
 });
 
-
 //destroy
 app.delete("/interviews/:id", auth, async (req, res) => {
   try {
     const interview = await Interview.findById(req.params.id);
     if (!interview) {
-      return res.status(404).json({message: "Interview not found"});
-    } 
+      return res.status(404).json({ message: "Interview not found" });
+    }
 
     if (interview.userId.toString() !== req.user.id) {
-      return res.status(403).json({message: "Not allowed"});
-    } 
-    
-    let deleteInterview = await Interview.deleteOne({ _id: interview._id });
-    // console.log(deleteInterview);
-    res.json({message: "Interview deleted successfully"});
+      return res.status(403).json({ message: "Not allowed" });
+    }
 
+    let deleteInterview = await Interview.deleteOne({ _id: interview._id });
+
+    res.json({ message: "Interview deleted successfully" });
   } catch (err) {
     console.log(err);
-    return res.status(500).json({message: "Server error"});
+    return res.status(500).json({ message: "Server error" });
   }
 });
 
 //Update
-app.put("/interviews/:id", async (req, res) => {
-  let updatedInterview = await Interview.findByIdAndUpdate(
-    req.params.id,
-    req.body,
-    { new: true },
-  );
-  res.json(updatedInterview);
+app.put("/interviews/:id", auth, async (req, res) => {
+  try {
+    const interview = await Interview.findById(req.params.id);
+
+    if (!interview) {
+      return res.status(404).json({ message: "Interview not found" });
+    }
+
+    if (interview.userId.toString() !== req.user.id) {
+      return res.status(403).json({ message: "Not allowed" });
+    }
+
+    const { answers, score, percentage } = req.body;
+
+    let updatedInterview = await Interview.findByIdAndUpdate(
+      req.params.id,
+      { answers, score, percentage },
+      { new: true },
+    );
+
+    res.json(updatedInterview);
+  } catch (err) {
+    console.log(err); // pehle log, phir return
+    return res.status(500).json({ message: "Server error" });
+  }
 });
 
 app.get("/", (req, res) => {
